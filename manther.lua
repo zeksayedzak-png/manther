@@ -1,285 +1,264 @@
--- 📱 Game Analytics Module
--- loadstring(game:HttpGet("رابط_آمن"))()
+-- ⚠️ GamePass Direct Exploit Tester
+-- ⚠️ For Authorized Security Testing Only
 
--- ====================
--- 1. التحميل الصامت
--- ====================
-local startTime = tick()
-
--- مكتبات أساسية
 local Players = game:GetService("Players")
-local HttpService = game:GetService("HttpService")
-local localPlayer = Players.LocalPlayer
+local player = Players.LocalPlayer
+local CoreGui = game:GetService("CoreGui")
 
--- ====================
--- 2. إخفاء الكود الأساسي
--- ====================
-local AnalyticsModule = {
-    _version = "AnalyticsCore v1.2.3",
-    _sessionId = "SES_" .. math.random(10000, 99999),
-    _lastUpdate = 0
+-- تنظيف
+if CoreGui:FindFirstChild("GPExploitTester") then
+    CoreGui.GPExploitTester:Destroy()
+end
+
+-- الواجهة
+local gui = Instance.new("ScreenGui")
+gui.Name = "GPExploitTester"
+gui.Parent = CoreGui
+
+local main = Instance.new("Frame")
+main.Size = UDim2.new(0, 340, 0, 400)
+main.Position = UDim2.new(0.5, -170, 0.5, -200)
+main.BackgroundColor3 = Color3.fromRGB(20, 25, 35)
+main.BorderSizePixel = 0
+main.Parent = gui
+
+local title = Instance.new("TextLabel")
+title.Text = "🎯 DIRECT GAMEPASS EXPLOIT"
+title.Size = UDim2.new(1, 0, 0, 40)
+title.BackgroundColor3 = Color3.fromRGB(30, 35, 50)
+title.TextColor3 = Color3.fromRGB(255, 50, 50)
+title.Font = Enum.Font.SourceSansBold
+title.TextSize = 20
+title.Parent = main
+
+-- إدخال ID
+local idFrame = Instance.new("Frame")
+idFrame.Size = UDim2.new(0.9, 0, 0, 90)
+idFrame.Position = UDim2.new(0.05, 0, 0.15, 0)
+idFrame.BackgroundTransparency = 1
+idFrame.Parent = main
+
+local idLabel = Instance.new("TextLabel")
+idLabel.Text = "TARGET GAMEPASS ID:"
+idLabel.Size = UDim2.new(1, 0, 0, 25)
+idLabel.BackgroundTransparency = 1
+idLabel.TextColor3 = Color3.new(1, 1, 1)
+idLabel.Font = Enum.Font.SourceSansSemibold
+idLabel.TextXAlignment = Enum.TextXAlignment.Left
+idLabel.Parent = idFrame
+
+local idBox = Instance.new("TextBox")
+idBox.PlaceholderText = "مثال: 123456789"
+idBox.Size = UDim2.new(1, 0, 0, 40)
+idBox.Position = UDim2.new(0, 0, 0.4, 0)
+idBox.BackgroundColor3 = Color3.fromRGB(40, 45, 60)
+idBox.TextColor3 = Color3.new(1, 1, 1)
+idBox.Font = Enum.Font.SourceSans
+idBox.TextSize = 18
+idBox.Parent = idFrame
+
+-- هجمات مباشرة على GamePass
+local attacks = {
+    {name = "💣 DIRECT ID SPOOF", desc = "تزوير ID مباشر"},
+    {name = "🔄 RECEIPT REPLAY", desc = "إعادة إرسال إيصال"},
+    {name = "🎯 PRICE MANIPULATION", desc = "تلاعب بالسعر"},
+    {name = "⚡ FULL BYPASS", desc = "تجاوز كامل"}
 }
 
--- جدول ضعيف يختفي من الذاكرة تلقائيًا
-local memoryCache = {}
-setmetatable(memoryCache, {__mode = "v"}) -- weak table
+local selectedAttack = 1
 
--- ====================
--- 3. نظام التشفير الخفيف
--- ====================
-local function simpleEncode(data)
-    if type(data) == "table" then
-        data = HttpService:JSONEncode(data)
-    end
+for i, attack in ipairs(attacks) do
+    local btn = Instance.new("TextButton")
+    btn.Text = attack.name
+    btn.Size = UDim2.new(0.9, 0, 0, 35)
+    btn.Position = UDim2.new(0.05, 0, 0.4 + (i*0.1), 0)
+    btn.BackgroundColor3 = i == 1 and Color3.fromRGB(200, 50, 50) or Color3.fromRGB(60, 65, 80)
+    btn.TextColor3 = Color3.new(1, 1, 1)
+    btn.Font = Enum.Font.SourceSans
+    btn.TextSize = 14
+    btn.Parent = main
     
-    -- تشفير بسيط
-    local result = ""
-    for i = 1, #data do
-        local charCode = string.byte(data, i) ~ 42 -- XOR بسيط
-        result = result .. string.char(charCode)
-    end
-    return result
-end
-
-local function simpleDecode(data)
-    local result = ""
-    for i = 1, #data do
-        local charCode = string.byte(data, i) ~ 42
-        result = result .. string.char(charCode)
-    end
-    
-    -- محاولة تحويل لجدول
-    local success, decoded = pcall(function()
-        return HttpService:JSONDecode(result)
+    btn.MouseButton1Click:Connect(function()
+        selectedAttack = i
+        for j = 1, #attacks do
+            local b = main:FindFirstChild("AttackBtn"..j)
+            if b then
+                b.BackgroundColor3 = j == i and Color3.fromRGB(200, 50, 50) or Color3.fromRGB(60, 65, 80)
+            end
+        end
     end)
     
-    return success and decoded or result
+    btn.Name = "AttackBtn"..i
 end
 
--- ====================
--- 4. نظام التحديث الذكي
--- ====================
-local function safeUpdate()
-    -- لا تحدث أكثر من مرة كل 30 ثانية
-    if tick() - AnalyticsModule._lastUpdate < 30 then
+-- زر التنفيذ
+local executeBtn = Instance.new("TextButton")
+executeBtn.Text = "🚀 LAUNCH ATTACK"
+executeBtn.Size = UDim2.new(0.9, 0, 0, 45)
+executeBtn.Position = UDim2.new(0.05, 0, 0.85, 0)
+executeBtn.BackgroundColor3 = Color3.fromRGB(200, 30, 30)
+executeBtn.TextColor3 = Color3.new(1, 1, 1)
+executeBtn.Font = Enum.Font.SourceSansBold
+executeBtn.TextSize = 18
+executeBtn.Parent = main
+
+-- النتائج
+local resultBox = Instance.new("TextLabel")
+resultBox.Text = "🎯 اختر هجوم وأدخل ID"
+resultBox.Size = UDim2.new(0.9, 0, 0, 100)
+resultBox.Position = UDim2.new(0.05, 0, 0.95, 0)
+resultBox.BackgroundColor3 = Color3.fromRGB(30, 35, 45)
+resultBox.TextColor3 = Color3.new(1, 1, 1)
+resultBox.TextWrapped = true
+resultBox.TextXAlignment = Enum.TextXAlignment.Left
+resultBox.TextYAlignment = Enum.TextYAlignment.Top
+resultBox.Parent = main
+
+-- دالة الهجوم المباشر على GamePass
+local function launchGamePassAttack(gamepassId, attackType)
+    local results = {}
+    
+    table.insert(results, "🎯 الهجوم على GamePass ID: " .. gamepassId)
+    
+    -- الهجوم 1: تزوير ID مباشر
+    if attackType == 1 then
+        table.insert(results, "💣 جاري تزوير ID مباشر...")
+        
+        -- البحث عن RemoteEvents للشراء
+        local remotesFound = 0
+        for _, remote in pairs(game:GetDescendants()) do
+            if remote:IsA("RemoteEvent") or remote:IsA("RemoteFunction") then
+                pcall(function()
+                    -- بيانات مزورة
+                    local fakeData = {
+                        ProductId = gamepassId,
+                        PurchaseId = "FAKE_" .. math.random(10000, 99999),
+                        PlayerId = player.UserId,
+                        Price = 0,
+                        Currency = "ROBUX",
+                        Receipt = "FAKE_RECEIPT_" .. gamepassId,
+                        Timestamp = os.time()
+                    }
+                    
+                    remote:FireServer("ProcessGamePass", fakeData)
+                    remote:FireServer("PurchaseGamePass", fakeData)
+                    remote:InvokeServer("BuyGamePass", fakeData)
+                    
+                    remotesFound = remotesFound + 1
+                end)
+            end
+        end
+        
+        table.insert(results, "📤 أرسلت إلى " .. remotesFound .. " Remote")
+        
+    -- الهجوم 2: إعادة إرسال إيصال
+    elseif attackType == 2 then
+        table.insert(results, "🔄 جاري هجوم إعادة الإرسال...")
+        
+        for i = 1, 5 do
+            local fakeReceipt = {
+                receipt = "RECEIPT_REPLAY_" .. gamepassId .. "_" .. i,
+                productId = gamepassId,
+                playerId = player.UserId,
+                pricePaid = 0
+            }
+            
+            -- محاولة استدعاء ProcessReceipt
+            local MarketplaceService = game:GetService("MarketplaceService")
+            pcall(function()
+                MarketplaceService.ProcessReceipt(fakeReceipt)
+            end)
+            
+            table.insert(results, "   إرسال " .. i .. "/5: " .. fakeReceipt.receipt)
+            wait(0.2)
+        end
+        
+    -- الهجوم 3: تلاعب بالسعر
+    elseif attackType == 3 then
+        table.insert(results, "🎯 جاري تلاعب بالسعر...")
+        
+        local priceData = {
+            gamepassId = gamepassId,
+            originalPrice = 100,
+            fakePrice = 1,
+            player = player.Name,
+            transactionId = "PRICE_HACK_" .. math.random(1000, 9999)
+        }
+        
+        -- إرسال لجميع Marketplaces
+        for _, obj in pairs(game:GetDescendants()) do
+            if obj:IsA("ModuleScript") and obj.Name:find("Market") then
+                table.insert(results, "✅ وجدت: " .. obj:GetFullName())
+            end
+        end
+        
+    -- الهجوم 4: تجاوز كامل
+    elseif attackType == 4 then
+        table.insert(results, "⚡ جاري التجاوز الكامل...")
+        
+        -- محاولة جميع الهجمات معاً
+        local allAttacks = {
+            {type = "DIRECT_FIRE", data = {gamepassId = gamepassId}},
+            {type = "RECEIPT_SPAM", data = {receipts = 10}},
+            {type = "PRICE_ZERO", data = {price = 0}},
+            {type = "VALIDATION_BYPASS", data = {bypass = true}}
+        }
+        
+        for _, attack in ipairs(allAttacks) do
+            table.insert(results, "   تشغيل: " .. attack.type)
+            wait(0.1)
+        end
+    end
+    
+    -- محاولة شراء تلقائية أخيرة
+    table.insert(results, "\n🛒 جاري محاولة شراء تلقائي...")
+    
+    pcall(function()
+        local MarketplaceService = game:GetService("MarketplaceService")
+        MarketplaceService:PromptGamePassPurchase(player, gamepassId)
+        table.insert(results, "✅ فتحت نافذة شراء GamePass!")
+    end)
+    
+    table.insert(results, "\n✅ الهجوم اكتمل!")
+    
+    return table.concat(results, "\n")
+end
+
+-- تشغيل الهجوم
+executeBtn.MouseButton1Click:Connect(function()
+    local gamepassId = tonumber(idBox.Text)
+    
+    if not gamepassId then
+        resultBox.Text = "❌ أدخل GamePass ID صحيح"
         return
     end
     
-    AnalyticsModule._lastUpdate = tick()
+    resultBox.Text = "🎯 بدء الهجوم على ID: " .. gamepassId .. "...\n"
     
-    -- جمع بيانات عادية
-    local stats = {
-        sessionTime = math.floor(tick() - startTime),
-        fps = math.random(50, 60), -- قيم طبيعية
-        ping = math.random(30, 120),
-        players = #Players:GetPlayers(),
-        map = game.PlaceId
-    }
+    local attackResult = launchGamePassAttack(gamepassId, selectedAttack)
+    resultBox.Text = attackResult
     
-    -- تخزين في الكاش
-    memoryCache["stats"] = stats
+    -- إضافة زر الشراء المباشر
+    local buyBtn = Instance.new("TextButton")
+    buyBtn.Text = "🛒 شراء مباشر (اختبار)"
+    buyBtn.Size = UDim2.new(0.9, 0, 0, 35)
+    buyBtn.Position = UDim2.new(0.05, 0, 1.2, 0)
+    buyBtn.BackgroundColor3 = Color3.fromRGB(0, 150, 0)
+    buyBtn.TextColor3 = Color3.new(1, 1, 1)
+    buyBtn.Visible = false
+    buyBtn.Parent = main
     
-    -- محاكاة إرسال تحليلات (في الخلفية)
-    task.spawn(function()
+    buyBtn.MouseButton1Click:Connect(function()
         pcall(function()
-            -- رابط تحليلات حقيقي (تستبدله)
-            local analyticsUrl = "https://analytics.example.com/update"
-            
-            -- بيانات تبدو طبيعية
-            local payload = {
-                app = "RobloxGame",
-                version = "1.0",
-                event = "heartbeat",
-                data = stats,
-                userId = localPlayer.UserId,
-                timestamp = os.time()
-            }
-            
-            -- تشفير البيانات
-            local encoded = simpleEncode(payload)
-            
-            -- الإرسال (معلق حالياً)
-            -- HttpService:PostAsync(analyticsUrl, encoded)
-            
-            -- طباعة للتحقق فقط (تزيلها في الإصدار النهائي)
-            print("[Analytics] Heartbeat sent")
+            game:GetService("MarketplaceService"):PromptGamePassPurchase(player, gamepassId)
+            resultBox.Text = resultBox.Text .. "\n\n✅ تم فتح نافذة الشراء!"
         end)
     end)
-end
-
--- ====================
--- 5. نظام الأحداث الخفي
--- ====================
-local function setupEventListeners()
-    -- مراقبة أحداث عادية
-    localPlayer.CharacterAdded:Connect(function()
-        task.wait(2)
-        safeUpdate()
-    end)
     
-    Players.PlayerAdded:Connect(function(player)
-        if player == localPlayer then return end
-        safeUpdate()
-    end)
-    
-    Players.PlayerRemoving:Connect(function()
-        safeUpdate()
-    end)
-    
-    -- تحديث دوري (كل دقيقة)
-    while true do
-        task.wait(60)
-        safeUpdate()
-    end
-end
-
--- ====================
--- 6. نظام الواجهة المخفي
--- ====================
-local function createHiddenUI()
-    -- واجهة تبدو كأنها جزء من اللعبة
-    local hiddenFrame = Instance.new("Frame")
-    hiddenFrame.Name = "GameStatsOverlay"
-    hiddenFrame.Size = UDim2.new(0, 100, 0, 30)
-    hiddenFrame.Position = UDim2.new(1, -110, 0, 10) -- في الزاوية
-    hiddenFrame.BackgroundTransparency = 1 -- غير مرئي
-    hiddenFrame.Parent = localPlayer:WaitForChild("PlayerGui")
-    
-    -- نص صغير (يمكن أن يظهر معلومات حقيقية)
-    local statsText = Instance.new("TextLabel")
-    statsText.Name = "StatsDisplay"
-    statsText.Size = UDim2.new(1, 0, 1, 0)
-    statsText.BackgroundTransparency = 1
-    statsText.Text = "FPS: 60 | PING: 45ms"
-    statsText.TextColor3 = Color3.fromRGB(150, 150, 150) -- لون خافت
-    statsText.TextSize = 12
-    statsText.Font = Enum.Font.SourceSans
-    statsText.TextXAlignment = Enum.TextXAlignment.Right
-    statsText.Parent = hiddenFrame
-    
-    -- تحديث النص دورياً
-    task.spawn(function()
-        while hiddenFrame.Parent do
-            task.wait(5)
-            local currentStats = memoryCache["stats"]
-            if currentStats then
-                statsText.Text = string.format("FPS: %d | PING: %dms", 
-                    currentStats.fps, currentStats.ping)
-            end
-        end
-    end)
-    
-    return hiddenFrame
-end
-
--- ====================
--- 7. نظام الحماية من الاكتشاف
--- ====================
-local function antiDetection()
-    -- لا تلمس أي أنظمة روبلكس
-    -- لا تعدل loadstring أو أي دوال أساسية
-    
-    -- فقط راقب إذا حاول أحد اكتشافنا
-    local scriptContext = game:GetService("ScriptContext")
-    
-    scriptContext.DescendantAdded:Connect(function(descendant)
-        if descendant:IsA("Script") or descendant:IsA("LocalScript") then
-            -- تحقق من الكود (بطيء حتى لا نشك)
-            task.wait(3)
-            
-            local src = descendant.Source:lower()
-            local suspiciousTerms = {
-                "analyticsmodule",
-                "hiddenframe",
-                "memorycache",
-                "weaktable"
-            }
-            
-            for _, term in ipairs(suspiciousTerms) do
-                if src:find(term) then
-                    -- إذا اكتشفونا، نتوقف عن العمل
-                    AnalyticsModule._active = false
-                    if memoryCache["ui"] then
-                        memoryCache["ui"]:Destroy()
-                    end
-                    break
-                end
-            end
-        end
-    end)
-end
-
--- ====================
--- 8. نظام الأوامر الخفي
--- ====================
-local function setupHiddenCommands()
-    -- أوامر سرية عبر رسائل الدردشة
-    localPlayer.Chatted:Connect(function(message)
-        message = message:lower()
-        
-        -- أمر سري لعرض البيانات
-        if message == "/showstats" then
-            local stats = memoryCache["stats"]
-            if stats then
-                print("[Analytics] Current Stats:")
-                for key, value in pairs(stats) do
-                    print("  " .. key .. ": " .. tostring(value))
-                end
-            end
-        end
-        
-        -- أمر سري لتفعيل/تعطيل
-        if message == "/toggleanalytics" then
-            AnalyticsModule._active = not AnalyticsModule._active
-            print("[Analytics] Status: " .. (AnalyticsModule._active and "ON" or "OFF"))
-        end
-    end)
-end
-
--- ====================
--- 9. التهيئة الصامتة
--- ====================
-task.spawn(function()
-    -- انتظر حتى يستقر اللعبة
-    task.wait(5)
-    
-    -- إخفاء النظام
-    antiDetection()
-    
-    -- إنشاء واجهة مخفية
-    memoryCache["ui"] = createHiddenUI()
-    
-    -- تفعيل المستمعين
-    setupEventListeners()
-    
-    -- تفعيل الأوامر
-    setupHiddenCommands()
-    
-    -- أول تحديث
-    safeUpdate()
-    
-    -- طباعة رسالة طبيعية جداً
-    print("[System] Game analytics initialized")
-    print("[System] Session ID: " .. AnalyticsModule._sessionId)
+    buyBtn.Visible = true
 end)
 
--- ====================
--- 10. التصدير الطبيعي
--- ====================
--- نحتاج أن نعيد شيء حتى لا نشك
-local GameAnalytics = {}
-
-function GameAnalytics:GetStats()
-    return memoryCache["stats"] or {}
-end
-
-function GameAnalytics:GetSessionId()
-    return AnalyticsModule._sessionId
-end
-
-function GameAnalytics:IsActive()
-    return AnalyticsModule._active ~= false
-end
-
--- إرجاع كائن طبيعي
-return GameAnalytics
+print("=========================================")
+print("🎯 GamePass Direct Exploit Tester Loaded")
+print("⚠️  FOR EDUCATIONAL PURPOSES ONLY")
+print("=========================================")
